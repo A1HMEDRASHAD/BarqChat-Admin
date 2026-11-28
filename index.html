@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BarqChat Admin — لوحة التحكم والسيطرة</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='120' fill='%230f172a'/%3E%3Cpath d='M290 88L142 280h102l-22 144 148-192H268l22-144z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+
+  <!-- بوابة دخول المدير المحمية -->
+  <section id="admin-auth-screen" class="auth-screen">
+    <div class="auth-card glass-panel">
+      <div class="auth-header">
+        <div class="admin-emblem">⚡</div>
+        <h1>BarqChat Admin</h1>
+        <p id="admin-auth-subtitle">بوابة الإدارة والسيطرة المركزية</p>
+      </div>
+
+      <div id="admin-setup-hint" class="callout info hidden">
+        <strong>إعداد أول مرة:</strong> أنشئ كلمة مرور رئيسية قوية لإدارة المنصة. سيتم تشفيرها وحفظ بصمتها فقط، ولن يتمكن أحد غيرك من فتح لوحة التحكم.
+      </div>
+
+      <form id="admin-auth-form" class="form-stack">
+        <div class="input-group">
+          <label for="admin-pass-input">كلمة مرور الإدارة الرئيسية</label>
+          <input type="password" id="admin-pass-input" placeholder="أدخل كلمة المرور الرئيسية" required autocomplete="current-password" />
+        </div>
+
+        <div id="admin-pass-confirm-wrap" class="input-group hidden">
+          <label for="admin-pass-confirm">تأكيد كلمة المرور</label>
+          <input type="password" id="admin-pass-confirm" placeholder="أعد إدخال كلمة المرور" autocomplete="new-password" />
+        </div>
+
+        <button type="submit" id="btn-admin-login" class="btn-primary btn-full">دخول لوحة التحكم</button>
+      </form>
+
+      <p class="auth-note">🔒 هذه اللوحة لا تطلع على محتوى المحادثات أو الملفات؛ لأنها تُنقل مباشرة بين الأجهزة دون تخزين سحابي.</p>
+    </div>
+  </section>
+
+  <!-- الهيكل الرئيسي للوحة التحكم -->
+  <div id="admin-shell" class="admin-shell hidden">
+
+    <!-- الشريط العلوي -->
+    <header class="top-bar glass-panel">
+      <div class="top-right">
+        <div class="brand-badge">⚡</div>
+        <div>
+          <h2 class="brand-title">BarqChat Admin</h2>
+          <span class="brand-sub">مركز السيطرة والأمان</span>
+        </div>
+        <span id="live-status-pill" class="live-pill">● متصل لحظياً</span>
+      </div>
+
+      <div class="top-left">
+        <button id="btn-admin-theme" class="btn-icon" title="تبديل الوضع الليلي والنهاري">🌗</button>
+        <button id="btn-admin-logout" class="btn-danger-sm">قفل وخروج</button>
+      </div>
+    </header>
+
+    <!-- جسم اللوحة (قائمة التبويبات + المحتوى) -->
+    <div class="admin-body">
+      <nav class="side-nav glass-panel">
+        <button class="nav-btn active" data-tab="overview">
+          <span>📊</span> النبض والإحصائيات
+        </button>
+        <button class="nav-btn" data-tab="invites">
+          <span>🎟️</span> نظام الدعوات
+        </button>
+        <button class="nav-btn" data-tab="security">
+          <span>🛡️</span> الدرع والنطاقات والتوعية
+        </button>
+        <button class="nav-btn" data-tab="users">
+          <span>👥</span> إدارة الحسابات
+        </button>
+        <button class="nav-btn" data-tab="reports">
+          <span>⚑</span> مركز البلاغات
+          <span id="nav-reports-badge" class="nav-count hidden">0</span>
+        </button>
+      </nav>
+
+      <main class="content-area">
+
+        <!-- 1. تبويب النبض والإحصائيات الحية -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="panel-heading">
+            <h3>مؤشرات النبض الحية للشبكة</h3>
+            <p>تحديث تلقائي لحظي لحركة المستخدمين دون أي وصول لمحتوى رسائلهم.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card glass-panel highlight-green">
+              <span class="stat-label">متصلون الآن (لحظياً)</span>
+              <strong id="stat-online" class="stat-value">0</strong>
+              <small>هويات نشطة على الشبكة الآن</small>
+            </div>
+            <div class="stat-card glass-panel">
+              <span class="stat-label">النشطون اليوم (24 ساعة)</span>
+              <strong id="stat-dau" class="stat-value">0</strong>
+              <small>مستخدمون تفاعلوا خلال اليوم</small>
+            </div>
+            <div class="stat-card glass-panel">
+              <span class="stat-label">النشطون أسبوعياً (7 أيام)</span>
+              <strong id="stat-wau" class="stat-value">0</strong>
+              <small>حركة الأسبوع الحالي</small>
+            </div>
+            <div class="stat-card glass-panel">
+              <span class="stat-label">النشطون شهرياً (30 يوماً)</span>
+              <strong id="stat-mau" class="stat-value">0</strong>
+              <small>حركة الشهر الحالي</small>
+            </div>
+            <div class="stat-card glass-panel">
+              <span class="stat-label">إجمالي الهويات المسجلة</span>
+              <strong id="stat-total-users" class="stat-value">0</strong>
+              <small>تشمل النشطة والمجمدة</small>
+            </div>
+            <div class="stat-card glass-panel">
+              <span class="stat-label">الفرق الآمنة النشطة</span>
+              <strong id="stat-squads" class="stat-value">0</strong>
+              <small>غرف عمليات مشفرة قائمة</small>
+            </div>
+            <div class="stat-card glass-panel highlight-red">
+              <span class="stat-label">بلاغات مفتوحة</span>
+              <strong id="stat-open-reports" class="stat-value">0</strong>
+              <small>تنتظر مراجعة الإدارة</small>
+            </div>
+          </div>
+
+          <div class="card-block glass-panel">
+            <div class="block-head">
+              <h4>أحدث النشاطات على الشبكة</h4>
+            </div>
+            <div id="overview-activity-list" class="list-stack">
+              <p class="empty-msg">لا توجد نشاطات مسجلة بعد.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. تبويب نظام الدعوات الهجين -->
+        <section id="tab-invites" class="tab-panel hidden">
+          <div class="panel-heading">
+            <h3>نظام الدعوات الهجين (رموز مشفرة + روابط ذكية)</h3>
+            <p>أصدر رموز دعوة مخصصة بمقاعد مرنة (من 1 وحتى مليون مستخدم) ومدة صلاحية محددة مع إلغاء فوري.</p>
+          </div>
+
+          <!-- تحديد رابط التطبيق العام لتوليد روابط الدعوة تلقائياً -->
+          <div class="card-block glass-panel">
+            <div class="block-head">
+              <h4>رابط التطبيق العام (لتوليد روابط الدعوة الذكية)</h4>
+            </div>
+            <div class="inline-form">
+              <input type="text" id="invite-app-url" placeholder="مثال: https://chat.rawi-ye.com أو رابط GitHub Pages للتطبيق" />
+              <button id="btn-save-app-url" class="btn-soft">حفظ الرابط</button>
+            </div>
+          </div>
+
+          <!-- نموذج إنشاء دعوة جديدة -->
+          <div class="card-block glass-panel">
+            <div class="block-head">
+              <h4>إنشاء دعوة جديدة</h4>
+            </div>
+            <form id="invite-form" class="grid-form">
+              <div class="input-group">
+                <label for="inv-label">وصف الدعوة (لك فقط)</label>
+                <input type="text" id="inv-label" placeholder="مثال: دعوة أويس - مجموعة المراسلين" required />
+              </div>
+
+              <div class="input-group">
+                <label for="inv-max-uses">عدد الأشخاص المسموح لهم (حتى 1,000,000)</label>
+                <input type="number" id="inv-max-uses" min="1" max="1000000" value="10" required />
+              </div>
+
+              <div class="input-group">
+                <label for="inv-expiry">مدة الصلاحية</label>
+                <select id="inv-expiry">
+                  <option value="0">مفتوحة (بلا تاريخ انتهاء)</option>
+                  <option value="1">ساعة واحدة</option>
+                  <option value="24" selected>يوم واحد (24 ساعة)</option>
+                  <option value="168">أسبوع واحد</option>
+                  <option value="720">شهر واحد</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="inv-custom-code">رمز مخصص (اختياري — اتركه فارغاً للتوليد العشوائي)</label>
+                <input type="text" id="inv-custom-code" placeholder="مثال: BRQ-OWAIS-2026" />
+              </div>
+
+              <div class="form-full-row">
+                <button type="submit" id="btn-create-invite" class="btn-primary">توليد رمز ورابط الدعوة الآن</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- قائمة الدعوات الصادرة -->
+          <div class="card-block glass-panel">
+            <div class="block-head">
+              <h4>سجل الدعوات النشطة والسابقة</h4>
+            </div>
+            <div id="invites-list" class="list-stack">
+              <p class="empty-msg">لم يتم إصدار أي دعوات بعد.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. تبويب الدرع الأمني، اعتماد الدومين، والتوعية -->
+        <section id="tab-security" class="tab-panel hidden">
+          <div class="panel-heading">
+            <h3>الدرع الأمني، النطاقات المعتمدة، والتنبيهات</h3>
+            <p>تحكم فوري بحماية المنصة ضد الهجمات وتحديث رسائل التوعية لجميع المستخدمين.</p>
+          </div>
+
+          <!-- مفتاح وضع الدعوات فقط -->
+          <div class="card-block glass-panel">
+            <div class="toggle-row">
+              <div>
+                <strong>🛡️ وضع الطوارئ: حصر التسجيل برموز الدعوة فقط</strong>
+                <p>عند التفعيل، لن يتمكن أي مستخدم جديد من إنشاء هوية إلا عبر رمز دعوة صادر منك. وعند التعطيل يكون التسجيل مفتوحاً للجميع مع بقاء الدعوات فعّالة.</p>
+              </div>
+              <input type="checkbox" id="toggle-invite-only" class="switch" />
+            </div>
+          </div>
+
+          <!-- اعتماد الدومين الرسمي -->
+          <div class="card-block glass-panel">
+            <div class="block-head">
+              <h4>🌐 النطاقات المعتمدة (Authorized Domains)</h4>
+            </div>
+            <div class="callout info">
+              أضف هنا الدومين الرسمي أو النطاق الفرعي لتطبيق <strong>BarqChat</strong> عند نقله إلى Cloudflare (مثل: <code>chat.rawi-ye.com</code>). بمجرد إضافة نطاق واحد على الأقل، سيرفض التطبيق العمل على أي رابط آخر غير مدرج هنا. (اترك القائمة فارغة أثناء التجربة المفتوحة).
+            </div>
+            <div class="inline-form">
+              <input type="text" id="domain-input" placeholder="أدخل النطاق بدون https:// مثل: chat.rawi-ye.com" />
+              <button id="btn-add-domain" class="btn-primary-sm">اعتماد النطاق</button>
+            </div>
+            <div id="domains-list" class="chips-wrap"></div>
+          </div>
+
+          <!-- تحديث شريط التوعية الصامت -->
+          <div class="card-block glass-panel">
+            <div class="block-head">
+              <h4>🔴 تحديث شريط التوعية الصامت داخل التطبيق</h4>
+            </div>
+            <div class="form-stack">
+              <textarea id="awareness-input" rows="2" placeholder="اتصال مباشر مشفر بين الأجهزة — لا تُحفظ الرسائل أو الملفات في أي سحابة • يُنصح بتفعيل VPN دائماً"></textarea>
+              <button id="btn-save-awareness" class="btn-soft align-start">تحديث نص التوعية فوراً</button>
+            </div>
+          </div>
+
+          <!-- إرسال تنبيه إداري عام لجميع المستخدمين -->
+          <div class="card-block glass-panel">
+            <div class="block-head">
+              <h4>📢 تنبيه إداري عام (يظهر لجميع المستخدمين لحظياً)</h4>
+              <span id="broadcast-status" class="pill-muted">غير نشط</span>
+            </div>
+            <div class="form-stack">
+              <textarea id="broadcast-input" rows="2" placeholder="اكتب تحذيراً أمنياً عاجلاً أو إعلاناً يظهر في أعلى الشاشة لكل مستخدمي BarqChat..."></textarea>
+              <div class="btn-row">
+                <button id="btn-send-broadcast" class="btn-primary-sm">نشر التنبيه للجميع</button>
+                <button id="btn-clear-broadcast" class="btn-danger-sm">إيقاف وإخفاء التنبيه</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. تبويب إدارة الحسابات والهويات -->
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="panel-heading">
+            <h3>إدارة الهويات المسجلة (Barq ID)</h3>
+            <p>ابحث عن أي هوية لإرسال إشعار خاص، أو تجميد الحساب، أو تصفير كافة أجهزته عن بُعد.</p>
+          </div>
+
+          <div class="card-block glass-panel">
+            <input type="text" id="user-search-input" placeholder="ابحث بواسطة Barq ID أو الاسم المستعار..." />
+            <div id="users-list" class="list-stack mt-3">
+              <p class="empty-msg">لا توجد حسابات مسجلة بعد.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. تبويب مركز البلاغات -->
+        <section id="tab-reports" class="tab-panel hidden">
+          <div class="panel-heading">
+            <h3>مركز البلاغات والطوارئ</h3>
+            <p>البلاغات الواردة من المستخدمين حول الحسابات المنتحلة أو المشبوهة.</p>
+          </div>
+
+          <div class="card-block glass-panel">
+            <div id="reports-list" class="list-stack">
+              <p class="empty-msg">لا توجد بلاغات واردة حالياً.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- نافذة إرسال إشعار إداري خاص لـ Barq ID محدد -->
+  <div id="notice-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3>إرسال إشعار إداري خاص</h3>
+        <button class="btn-icon-close modal-close" data-close="notice-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label>الهوية المستهدفة</label>
+          <input type="text" id="notice-target-id" readonly />
+        </div>
+        <div class="input-group">
+          <label for="notice-text-input">نص الإشعار الخاص</label>
+          <textarea id="notice-text-input" rows="3" placeholder="اكتب رسالتك الإدارية التي ستظهر لهذا المستخدم فقط..."></textarea>
+        </div>
+        <button id="btn-send-private-notice" class="btn-primary btn-full">إرسال الإشعار الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الإجراءات الحساسة -->
+  <div id="admin-confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="admin-confirm-title">تأكيد الإجراء</h3>
+        <button class="btn-icon-close" id="btn-admin-confirm-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="admin-confirm-body" class="confirm-text"></p>
+        <div class="btn-row dual">
+          <button id="btn-admin-confirm-no" class="btn-soft">تراجع</button>
+          <button id="btn-admin-confirm-yes" class="btn-danger-sm">نعم، تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الإشعارات العائمة -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>
